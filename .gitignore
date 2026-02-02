@@ -127,3 +127,50 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# IDE and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# uv package manager
+.uv/
+.uv-*/
+
+# Python linters and formatters cache
+.ruff_cache/
+.pyright/
+
+# Temporary and backup files
+*.tmp
+*.bak
+*.temp
+*.log
+logs/
+
+# Local environment overrides (private configurations)
+.env.local
+.env.*.local
+!.env.example
+
+# OS and editor specific
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# Database
+*.sqlite3
+*.db
+*.sqlite
+
+# Docker
+.docker/
+
+# Static and media files (if any)
+staticfiles/
+media/
