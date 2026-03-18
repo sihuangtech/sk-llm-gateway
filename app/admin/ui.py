@@ -1,6 +1,9 @@
 import gradio as gr
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 from app.core.model_manager import model_manager
 from app.core.config import settings
+from app.services.billing import billing_service
 
 def create_admin_ui():
     """创建并返回Gradio管理界面"""
@@ -161,6 +164,135 @@ def create_admin_ui():
         except Exception as e:
             return f"❌ 视觉模型测试失败！\n模型: {active_model if 'active_model' in locals() else '未知'}\n错误: {str(e)}"
 
+    # ========== 账单相关函数 ==========
+    def get_billing_summary():
+        """获取账单摘要"""
+        stats = billing_service.get_dashboard_stats()
+
+        summary = f"""## 📊 使用统计摘要
+
+### 今日 ({stats['today']['requests']} 次请求)
+- **总Tokens**: {stats['today']['tokens']:,}
+- **预估费用**: ¥{stats['today']['cost']:.4f}
+- **错误数**: {stats['today']['errors']}
+
+### 本周 ({stats['week']['requests']} 次请求)
+- **总Tokens**: {stats['week']['tokens']:,}
+- **预估费用**: ¥{stats['week']['cost']:.4f}
+
+### 本月 ({stats['month']['requests']} 次请求)
+- **总Tokens**: {stats['month']['tokens']:,}
+- **预估费用**: ¥{stats['month']['cost']:.4f}
+"""
+        return summary
+
+    def get_cost_trend_chart():
+        """获取费用趋势图"""
+        stats = billing_service.get_dashboard_stats()
+        trends = stats['daily_trends']
+
+        if not trends:
+            return go.Figure().add_annotation(
+                text="暂无数据",
+                showarrow=False,
+                font=dict(size=20)
+            )
+
+        # 创建子图
+        fig = make_subplots(
+            rows=2, cols=1,
+            subplot_titles=('每日费用趋势 (元)', '每日Token使用量'),
+            vertical_spacing=0.15
+        )
+
+        # 费用趋势
+        fig.add_trace(
+            go.Scatter(
+                x=[t['period'] for t in trends],
+                y=[t['total_cost'] or 0 for t in trends],
+                mode='lines+markers',
+                name='费用',
+                line=dict(color='#6366f1', width=2),
+                marker=dict(size=8)
+            ),
+            row=1, col=1
+        )
+
+        # Token趋势
+        fig.add_trace(
+            go.Bar(
+                x=[t['period'] for t in trends],
+                y=[t['total_tokens'] or 0 for t in trends],
+                name='Tokens',
+                marker_color='#22c55e'
+            ),
+            row=2, col=1
+        )
+
+        fig.update_layout(
+            height=500,
+            showlegend=False,
+            margin=dict(l=40, r=40, t=40, b=40)
+        )
+
+        return fig
+
+    def get_model_breakdown():
+        """获取模型使用分布"""
+        stats = billing_service.get_dashboard_stats()
+        by_model = stats['by_model']
+
+        if not by_model:
+            return "暂无数据"
+
+        result = "| 模型 | 供应商 | 请求数 | 输入Tokens | 输出Tokens | 费用(元) |\n"
+        result += "|------|--------|--------|------------|------------|----------|\n"
+
+        for m in by_model[:10]:
+            result += f"| {m['model']} | {m['provider']} | {m['request_count']} | {m['total_input_tokens'] or 0:,} | {m['total_output_tokens'] or 0:,} | ¥{m['total_cost'] or 0:.4f} |\n"
+
+        return result
+
+    def get_provider_breakdown():
+        """获取供应商使用分布"""
+        stats = billing_service.get_dashboard_stats()
+        by_provider = stats['by_provider']
+
+        if not by_provider:
+            return "暂无数据"
+
+        result = "| 供应商 | 请求数 | 总Tokens | 费用(元) |\n"
+        result += "|--------|--------|----------|----------|\n"
+
+        for p in by_provider:
+            result += f"| {p['provider']} | {p['request_count']} | {p['total_tokens'] or 0:,} | ¥{p['total_cost'] or 0:.4f} |\n"
+
+        return result
+
+    def export_usage_csv_file():
+        """导出使用记录CSV"""
+        import tempfile
+        import os
+
+        csv_content = billing_service.export_usage_csv()
+
+        # 创建临时文件
+        temp_dir = tempfile.gettempdir()
+        file_path = os.path.join(temp_dir, f"usage_export_{billing_service.__class__.__name__}.csv")
+
+        with open(file_path, 'w', encoding='utf-8-sig') as f:
+            f.write(csv_content)
+
+        return file_path
+
+    def refresh_billing():
+        """刷新账单数据"""
+        summary = get_billing_summary()
+        chart = get_cost_trend_chart()
+        model_table = get_model_breakdown()
+        provider_table = get_provider_breakdown()
+        return summary, chart, model_table, provider_table
+
     with gr.Blocks(theme=gr.themes.Soft(), title=f"{settings.PLATFORM_NAME}") as admin_app:
         gr.Markdown(f"## {settings.PLATFORM_NAME}")
 
@@ -265,6 +397,28 @@ def create_admin_ui():
                             test_vis_button = gr.Button("测试", variant="primary", scale=1)
                         test_vis_output = gr.Textbox(label="测试结果", lines=10)
 
+            with gr.TabItem("账单统计"):
+                gr.Markdown("查看API使用情况和费用统计。")
+
+                with gr.Row():
+                    with gr.Column(scale=1):
+                        billing_summary = gr.Markdown(label="使用统计")
+                    with gr.Column(scale=1):
+                        refresh_billing_btn = gr.Button("🔄 刷新数据", variant="secondary")
+                        export_csv_btn = gr.Button("📥 导出CSV", variant="secondary")
+                        export_file = gr.File(label="下载文件", visible=True)
+
+                gr.Markdown("### 📈 费用趋势")
+                cost_trend_plot = gr.Plot(label="费用趋势图")
+
+                with gr.Row():
+                    with gr.Column(scale=1):
+                        gr.Markdown("### 📋 模型使用分布")
+                        model_breakdown = gr.Markdown()
+                    with gr.Column(scale=1):
+                        gr.Markdown("### 🏢 供应商使用分布")
+                        provider_breakdown = gr.Markdown()
+
         # 绑定事件 - 厂商选择触发模型列表更新
         lang_provider_dd.change(
             fn=update_language_model_dropdown,
@@ -299,6 +453,22 @@ def create_admin_ui():
             fn=test_vision_model,
             inputs=[image_description_input, image_file_input],
             outputs=test_vis_output
+        )
+
+        # 绑定事件 - 账单统计
+        refresh_billing_btn.click(
+            fn=refresh_billing,
+            outputs=[billing_summary, cost_trend_plot, model_breakdown, provider_breakdown]
+        )
+        export_csv_btn.click(
+            fn=export_usage_csv_file,
+            outputs=export_file
+        )
+
+        # 页面加载时初始化账单数据
+        admin_app.load(
+            fn=refresh_billing,
+            outputs=[billing_summary, cost_trend_plot, model_breakdown, provider_breakdown]
         )
 
     return admin_app

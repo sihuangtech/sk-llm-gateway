@@ -6,3 +6,5 @@ python-dotenv
 pyyaml
 pydantic
 pydantic-settings
+tiktoken
+plotly

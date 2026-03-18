@@ -64,9 +64,11 @@ class ModelManager:
                     'type': 'language',
                     'description': model.get('description', ''),
                     'api_key_env': provider_info.get('api_key_env'),
-                    'base_url': provider_info.get('base_url')
+                    'base_url': provider_info.get('base_url'),
+                    'price_input': model.get('price_input'),
+                    'price_output': model.get('price_output')
                 })
-            
+
             # 添加视觉模型
             for model in provider_config.get('models', {}).get('vision', []):
                 all_models.append({
@@ -76,7 +78,9 @@ class ModelManager:
                     'type': 'vision',
                     'description': model.get('description', ''),
                     'api_key_env': provider_info.get('api_key_env'),
-                    'base_url': provider_info.get('base_url')
+                    'base_url': provider_info.get('base_url'),
+                    'price_input': model.get('price_input'),
+                    'price_output': model.get('price_output')
                 })
         
         return all_models

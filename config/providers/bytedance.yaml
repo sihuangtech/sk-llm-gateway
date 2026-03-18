@@ -7,20 +7,30 @@ models:
     - name: "doubao-lite-4k"
       display_name: "豆包-Lite 4K"
       description: "豆包轻量版模型，支持4K上下文"
-      
+      price_input: 0.3
+      price_output: 0.6
+
     - name: "doubao-pro-4k"
       display_name: "豆包-Pro 4K"
       description: "豆包专业版模型，支持4K上下文"
-      
+      price_input: 0.8
+      price_output: 2.0
+
     - name: "doubao-pro-32k"
       display_name: "豆包-Pro 32K"
       description: "豆包专业版模型，支持32K上下文"
-      
+      price_input: 1.5
+      price_output: 3.0
+
   vision:
     - name: "doubao-vision-lite"
       display_name: "豆包-Vision Lite"
       description: "豆包视觉理解模型轻量版"
-      
+      price_input: 0.3
+      price_output: 0.6
+
     - name: "doubao-vision-pro"
       display_name: "豆包-Vision Pro"
       description: "豆包视觉理解模型专业版"
+      price_input: 0.8
+      price_output: 2.0

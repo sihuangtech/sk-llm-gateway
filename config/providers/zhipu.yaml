@@ -7,16 +7,24 @@ models:
     - name: "glm-4"
       display_name: "GLM-4"
       description: "智谱AI GLM-4旗舰版模型"
-      
+      price_input: 100.0
+      price_output: 100.0
+
     - name: "glm-4-air"
       display_name: "GLM-4-Air"
       description: "智谱AI GLM-4轻量版模型"
-      
+      price_input: 1.0
+      price_output: 1.0
+
     - name: "glm-4-flash"
       display_name: "GLM-4-Flash"
       description: "智谱AI GLM-4极速版模型"
-      
+      price_input: 0.1
+      price_output: 0.1
+
   vision:
     - name: "glm-4v"
       display_name: "GLM-4V"
       description: "智谱AI GLM-4视觉理解模型"
+      price_input: 50.0
+      price_output: 50.0

@@ -174,3 +174,9 @@ ehthumbs.db
 # Static and media files (if any)
 staticfiles/
 media/
+
+# Application data directory
+data/
+
+# Active models config (runtime generated)
+config/active_models.json

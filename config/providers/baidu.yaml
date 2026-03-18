@@ -7,16 +7,24 @@ models:
     - name: "ERNIE-Speed-8K"
       display_name: "文心-Speed 8K"
       description: "百度文心大模型，支持8K上下文长度"
-      
+      price_input: 0.4
+      price_output: 0.8
+
     - name: "ERNIE-3.5-8K"
       display_name: "文心-3.5 8K"
       description: "百度文心3.5版本，性能优异"
-      
+      price_input: 1.2
+      price_output: 1.2
+
     - name: "ERNIE-4.0-8K"
       display_name: "文心-4.0 8K"
       description: "百度文心4.0旗舰版模型"
-      
+      price_input: 3.0
+      price_output: 6.0
+
   vision:
     - name: "ERNIE-Vision-V4.0"
       display_name: "文心-Vision V4.0"
       description: "百度文心视觉理解模型V4.0"
+      price_input: 3.0
+      price_output: 6.0

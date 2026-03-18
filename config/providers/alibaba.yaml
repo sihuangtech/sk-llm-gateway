@@ -7,20 +7,30 @@ models:
     - name: "qwen-turbo"
       display_name: "通义千问-Turbo"
       description: "通义千问超大规模语言模型，支持中文和英文，免费可用"
-      
+      price_input: 0.3
+      price_output: 0.6
+
     - name: "qwen-plus"
       display_name: "通义千问-Plus"
       description: "通义千问增强版语言模型，性能更强"
-      
+      price_input: 0.8
+      price_output: 2.0
+
     - name: "qwen-max"
       display_name: "通义千问-Max"
       description: "通义千问旗舰版模型，最新最强版本"
-      
+      price_input: 2.0
+      price_output: 6.0
+
   vision:
     - name: "qwen-vl-plus"
       display_name: "通义千问-VL Plus"
       description: "通义千问视觉理解模型，支持图像理解和描述"
-      
+      price_input: 0.8
+      price_output: 2.0
+
     - name: "qwen-vl-max"
       display_name: "通义千问-VL Max"
       description: "通义千问增强版视觉理解模型"
+      price_input: 2.0
+      price_output: 6.0
